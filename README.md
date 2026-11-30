@@ -44,6 +44,8 @@ portmap health --json
 portmap open api
 ```
 
+`portmap open <name>` opens the service URL in the browser. If the bound service is not currently listening, it prints a warning to stderr and exits with code 2 (no browser is opened); exit 1 means the service name is unknown.
+
 `portmap run` spawns the command, waits up to 15s for it to open a listening port, binds it as `<name>`, then waits for the child to exit. Bindings auto-follow port changes: if a tracked process restarts on a new port, the next `list`/`get`/`health`/`serve` run updates the binding.
 
 ## Dashboard + JSON API

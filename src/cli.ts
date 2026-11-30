@@ -172,9 +172,12 @@ async function cmdOpen(rest: string[]) {
   const binding = getService(store, name);
   if (!binding) { console.error(`No service named '${name}'.`); process.exit(1); }
   const live = entries.find((e) => e.pid === binding.pid || e.port === binding.port);
-  const port = live?.port ?? binding.port;
-  const url = openService(port);
-  console.log(`Opening ${url} (${binding.name}${live ? '' : ', not listening'})`);
+  if (!live) {
+    console.error(`Service '${binding.name}' is not listening on :${binding.port} — not opening.`);
+    process.exit(2);
+  }
+  const url = openService(live.port);
+  console.log(`Opening ${url} (${binding.name})`);
 }
 
 async function cmdBind(rest: string[]) {
