@@ -34,5 +34,5 @@ VS Code extension: reuse the core library (scan/health/open) in the extension ho
 - [x] 6. Build JSON API + local dashboard server (localhost, auto-refresh): `portmap serve`; verify with curl and browser
 - [x] 7. Add one-click open: open service URL in browser from dashboard and CLI (`portmap open <name>`); verify with `portmap open api`
 - [x] 8. Add 'why held' detail view: show pid, full command, cwd, and parent process per port; verify in dashboard
-- [ ] 9. Add agent-facing output: `portmap get <name>` prints port, `portmap health --json` for agents; verify with `portmap get api`
+- [x] 9. Add agent-facing output: `portmap get <name>` prints port, `portmap health --json` for agents; verify with `portmap get api`
 - [ ] 10. Write README: how to install/run, CLI/dashboard usage, and how to turn it into a VS Code plugin (core reuse, TreeView, status bar)

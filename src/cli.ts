@@ -15,8 +15,8 @@ function usage(): never {
 
 Usage:
   portmap list                 List listening ports
-  portmap get <name>           Show a bound service
-  portmap health [--json]      Health check all bound services (or all ports)
+  portmap get <name> [--json]  Show a bound service
+  portmap health [--json]      Health check all bound services (or all ports); --json emits agent-friendly JSON
   portmap run <name> -- <cmd>  Run a command and bind it as a service
   portmap bind <name> <port>   Bind a name to a port
   portmap unbind <name>        Remove a binding
@@ -53,8 +53,10 @@ async function cmdList() {
   }
 }
 
-async function cmdGet(name: string | undefined) {
-  if (!name) { console.error('Usage: portmap get <name>'); process.exit(1); }
+async function cmdGet(rest: string[]) {
+  const json = rest.includes('--json');
+  const name = rest.find((a) => !a.startsWith('--'));
+  if (!name) { console.error('Usage: portmap get <name> [--json]'); process.exit(1); }
   const store = loadStore();
   const entries = scanPorts();
   const changed = followBindings(store, entries);
@@ -63,6 +65,20 @@ async function cmdGet(name: string | undefined) {
   if (!binding) { console.error(`No service named '${name}'.`); process.exit(1); }
   const live = entries.find((e) => e.pid === binding.pid || e.port === binding.port);
   const port = live?.port ?? binding.port;
+  if (json) {
+    console.log(JSON.stringify({
+      name: binding.name,
+      port,
+      listening: !!live,
+      pid: live?.pid ?? binding.pid ?? null,
+      command: live?.command ?? binding.command ?? null,
+      cwd: live?.cwd ?? null,
+      parentPid: live?.parentPid ?? null,
+      parentCommand: live?.parentCommand ?? null,
+      url: `http://127.0.0.1:${port}/`,
+    }, null, 2));
+    return;
+  }
   console.log(`${binding.name}: port ${port}`);
   if (live) {
     console.log(`  pid:     ${live.pid ?? '?'}`);
@@ -82,11 +98,19 @@ async function cmdHealth(rest: string[]) {
   const services = listServices(store);
   const ports = services.length ? services.map((s) => s.port) : entries.map((e) => e.port);
   const results = await checkHealthAll(ports);
+  const nameByPort = new Map(services.map((s) => [s.port, s.name]));
   if (json) {
-    console.log(JSON.stringify(results, null, 2));
+    console.log(JSON.stringify(results.map((r) => ({
+      name: nameByPort.get(r.port) ?? null,
+      port: r.port,
+      status: r.status,
+      tcp: r.tcp,
+      latencyMs: r.latencyMs ?? null,
+      httpStatus: r.http?.statusCode ?? null,
+      error: r.error ?? null,
+    })), null, 2));
     return;
   }
-  const nameByPort = new Map(services.map((s) => [s.port, s.name]));
   for (const r of results) {
     const name = nameByPort.get(r.port);
     console.log(`:${r.port}${name ? ` [${name}]` : ''}  ${r.status.toUpperCase()}  tcp=${r.tcp ? 'ok' : 'fail'}${r.latencyMs !== undefined ? `  ${r.latencyMs}ms` : ''}${r.error ? `  (${r.error})` : ''}`);
@@ -178,7 +202,7 @@ async function cmdUnbind(rest: string[]) {
 try {
   switch (cmd) {
     case 'list': await cmdList(); break;
-    case 'get': await cmdGet(args[1]); break;
+    case 'get': await cmdGet(args.slice(1)); break;
     case 'health': await cmdHealth(args.slice(1)); break;
     case 'run': await cmdRun(args.slice(1)); break;
     case 'serve': await cmdServe(args.slice(1)); break;
