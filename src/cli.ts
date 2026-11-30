@@ -141,6 +141,7 @@ async function cmdRun(rest: string[]) {
     await new Promise((r) => setTimeout(r, 250));
   }
   if (!bound) console.error(`[portmap] warning: '${name}' did not open a listening port within 15s`);
+  if (child.exitCode !== null || child.signalCode !== null) return;
   await new Promise((resolve) => child.once('exit', resolve));
 }
 

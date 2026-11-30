@@ -36,7 +36,7 @@ VS Code extension: reuse the core library (scan/health/open) in the extension ho
 - [x] 8. Add 'why held' detail view: show pid, full command, cwd, and parent process per port; verify in dashboard
 - [x] 9. Add agent-facing output: `portmap get <name>` prints port, `portmap health --json` for agents; verify with `portmap get api`
 - [x] 10. Write README: how to install/run, CLI/dashboard usage, and how to turn it into a VS Code plugin (core reuse, TreeView, status bar)
-- [ ] 11. Fix the unsettled top-level await in `portmap run`: check child exit state before attaching the exit listener (or resolve immediately if already exited)
+- [x] 11. Fix the unsettled top-level await in `portmap run`: check child exit state before attaching the exit listener (or resolve immediately if already exited)
 - [ ] 12. Make `portmap list` and non-JSON `portmap get` print parentPid/parentCommand to match the README and JSON output
 - [ ] 13. Decide and document behavior for `portmap open` on a non-listening service (e.g. warn and exit non-zero or skip opening)
 - [ ] 14. Add a regression test for the `portmap run` fast-exit case and for list/get parent output
