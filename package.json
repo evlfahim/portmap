@@ -1,0 +1,24 @@
+{
+  "name": "portmap",
+  "version": "0.1.0",
+  "description": "Local dev-port map: who holds each port, why, and whether it's healthy",
+  "type": "module",
+  "bin": {
+    "portmap": "./dist/cli.js"
+  },
+  "main": "./dist/core/index.js",
+  "types": "./dist/core/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
