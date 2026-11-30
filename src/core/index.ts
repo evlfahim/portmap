@@ -14,6 +14,9 @@ export { checkHealth, checkHealthAll, probeTcp, probeHttp } from './health.js';
 export type { HealthResult, HealthStatus, HealthOptions } from './health.js';
 export type { ScannerOptions } from './scanner.js';
 
+export { loadStore, saveStore, bindService, unbindService, getService, followBindings, listServices, defaultStorePath } from './store.js';
+export type { Store, ServiceBinding } from './store.js';
+
 export function placeholder(): string {
   return 'portmap core';
 }
