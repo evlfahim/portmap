@@ -31,7 +31,7 @@ VS Code extension: reuse the core library (scan/health/open) in the extension ho
 - [x] 3. Implement health checks: TCP connect probe plus optional HTTP health endpoint; unit-test up/down/degraded states
 - [x] 4. Implement name binding store (~/.portmap.json or PORTMAP_FILE): name->port, auto-follow on port change; unit-test
 - [x] 5. Build CLI: `portmap list`, `portmap get <name>`, `portmap health`, `portmap run <name> -- <cmd>`; verify with `portmap list`
-- [ ] 6. Build JSON API + local dashboard server (localhost, auto-refresh): `portmap serve`; verify with curl and browser
+- [x] 6. Build JSON API + local dashboard server (localhost, auto-refresh): `portmap serve`; verify with curl and browser
 - [ ] 7. Add one-click open: open service URL in browser from dashboard and CLI (`portmap open <name>`); verify with `portmap open api`
 - [ ] 8. Add 'why held' detail view: show pid, full command, cwd, and parent process per port; verify in dashboard
 - [ ] 9. Add agent-facing output: `portmap get <name>` prints port, `portmap health --json` for agents; verify with `portmap get api`
