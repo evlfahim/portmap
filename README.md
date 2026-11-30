@@ -1,8 +1,33 @@
 # PortMap
 
-Local dev-port map: who holds each port, why, and whether it's healthy — with one-click open and a VS Code plugin path.
+**Who holds each dev port, why, and whether it's healthy — with one-click open.**
 
-PortMap scans listening ports (via `/proc`), maps each to its pid, command, working directory and parent process, probes TCP/HTTP health, and lets you bind stable service names to ports that auto-follow port changes. It ships as a dependency-free core library, a CLI, and a localhost dashboard with a JSON API for agents.
+PortMap scans listening ports, maps each to its pid, command, working directory and parent process, probes TCP/HTTP health, and lets you bind stable service names to ports that auto-follow port changes. It ships as a dependency-free core library, a CLI, and a localhost dashboard with a JSON API for agents.
+
+![PortMap dashboard (desktop)](docs/screenshots/desktop.png)
+
+![PortMap dashboard (mobile)](docs/screenshots/mobile.png)
+
+## Why it's better
+
+| Tool | What it shows | What it misses |
+| --- | --- | --- |
+| `portmap` (naming only) | Port → name | Health checks, process owner / why-held, one-click open |
+| Plain port lists | Port numbers | Who holds it, why, and whether it's healthy |
+| `netstat` / `lsof` | Raw output | Live dashboard, health status, auto-refresh, one-click open |
+
+PortMap adds health checks, process owner/why-held, and one-click open on top of a plain port list — and explains *why* a port is held (pid, full command, cwd, parent) instead of just listing numbers.
+
+## Features
+
+- **Scan listening ports** (via `/proc`) with pid, command, cwd and parent process
+- **Health checks**: TCP connect probe plus optional HTTP health endpoint — `up` / `down` / `degraded`
+- **One-click open**: launch the service URL in the browser from the dashboard or CLI
+- **Stable service names**: bind names to ports; bindings auto-follow port changes for tracked processes
+- **Live dashboard** (localhost web UI) with auto-refresh and a JSON API for agents
+- **Why-held detail view**: pid, full command, working directory, and parent process per port
+- **Agent-friendly CLI**: `portmap get <name>`, `portmap list`, `portmap health` for scripting
+- **VS Code plugin path**: same core logic wrapped as a TreeView / status bar
 
 ## Install / build
 
