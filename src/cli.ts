@@ -28,7 +28,8 @@ Usage:
 
 function fmtEntry(e: PortEntry): string {
   const cmd = e.command ? e.command.split('\n').join(' ') : '?';
-  return `:${e.port}  pid=${e.pid ?? '?'}  ${cmd}${e.cwd ? `  (${e.cwd})` : ''}`;
+  const parent = e.parentPid ? `  (parent pid=${e.parentPid}${e.parentCommand ? ` ${e.parentCommand.split('\n').join(' ')}` : ''})` : '';
+  return `:${e.port}  pid=${e.pid ?? '?'}  ${cmd}${e.cwd ? `  (${e.cwd})` : ''}${parent}`;
 }
 
 async function cmdList() {
@@ -84,6 +85,7 @@ async function cmdGet(rest: string[]) {
     console.log(`  pid:     ${live.pid ?? '?'}`);
     console.log(`  command: ${live.command ?? '?'}`);
     if (live.cwd) console.log(`  cwd:     ${live.cwd}`);
+    if (live.parentPid) console.log(`  parent:  pid=${live.parentPid}${live.parentCommand ? `  ${live.parentCommand}` : ''}`);
   } else {
     console.log('  status:  not listening');
   }
