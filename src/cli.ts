@@ -4,6 +4,7 @@ import { scanPorts } from './core/scanner.js';
 import { checkHealth, checkHealthAll } from './core/health.js';
 import { loadStore, saveStore, bindService, unbindService, getService, followBindings, listServices } from './core/store.js';
 import type { PortEntry } from './core/scanner.js';
+import { createDashboardServer } from './ui/server.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -18,6 +19,7 @@ Usage:
   portmap run <name> -- <cmd>  Run a command and bind it as a service
   portmap bind <name> <port>   Bind a name to a port
   portmap unbind <name>        Remove a binding
+  portmap serve [--port N]    Start the local dashboard + JSON API
   portmap help                 Show this help`);
   process.exit(cmd ? 1 : 0);
 }
@@ -116,6 +118,21 @@ async function cmdRun(rest: string[]) {
   await new Promise((resolve) => child.once('exit', resolve));
 }
 
+async function cmdServe(rest: string[]) {
+  let port: number | undefined;
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === '--port' && rest[i + 1]) { port = parseInt(rest[i + 1], 10); i++; }
+    else if (rest[i].startsWith('--port=')) { port = parseInt(rest[i].slice(7), 10); }
+  }
+  const { server, port: actualPort, host } = await createDashboardServer({ port });
+  console.log(`PortMap dashboard: http://${host}:${actualPort}/`);
+  console.log(`JSON API:          http://${host}:${actualPort}/api/ports`);
+  console.log('Press Ctrl+C to stop.');
+  const shutdown = () => { server.close(() => process.exit(0)); };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+}
+
 async function cmdBind(rest: string[]) {
   const [name, portStr] = rest;
   const port = parseInt(portStr ?? '', 10);
@@ -147,6 +164,7 @@ try {
     case 'get': await cmdGet(args[1]); break;
     case 'health': await cmdHealth(args.slice(1)); break;
     case 'run': await cmdRun(args.slice(1)); break;
+    case 'serve': await cmdServe(args.slice(1)); break;
     case 'bind': await cmdBind(args.slice(1)); break;
     case 'unbind': await cmdUnbind(args.slice(1)); break;
     case undefined: usage(); break;
