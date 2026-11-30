@@ -5,6 +5,8 @@ export interface PortEntry {
   pid?: number;
   command?: string;
   cwd?: string;
+  parentPid?: number;
+  parentCommand?: string;
   protocol: 'tcp' | 'tcp6';
   address?: string;
 }

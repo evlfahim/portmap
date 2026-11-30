@@ -6,6 +6,8 @@ export interface PortEntry {
   pid?: number;
   command?: string;
   cwd?: string;
+  parentPid?: number;
+  parentCommand?: string;
   protocol: 'tcp' | 'tcp6';
   address?: string;
 }
@@ -126,6 +128,21 @@ function readCmdline(procRoot: string, pid: number): string | undefined {
   }
 }
 
+function readParent(procRoot: string, pid: number): { parentPid?: number; parentCommand?: string } {
+  try {
+    const raw = readFileSync(join(procRoot, String(pid), 'stat'), 'utf8');
+    const close = raw.lastIndexOf(')');
+    if (close < 0) return {};
+    const rest = raw.slice(close + 2).split(' ');
+    // rest[0]=state, rest[1]=ppid
+    const parentPid = parseInt(rest[1], 10);
+    if (isNaN(parentPid)) return {};
+    return { parentPid, parentCommand: readCmdline(procRoot, parentPid) };
+  } catch {
+    return {};
+  }
+}
+
 function readCwd(procRoot: string, pid: number): string | undefined {
   try {
     return readlinkSync(join(procRoot, String(pid), 'cwd'));
@@ -157,6 +174,7 @@ export function scanPorts(opts: ScannerOptions = {}): PortEntry[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const pid = pidForInode(procRoot, row.inode);
+    const parent = pid ? readParent(procRoot, pid) : {};
     entries.push({
       port: row.port,
       protocol: row.protocol,
@@ -164,6 +182,8 @@ export function scanPorts(opts: ScannerOptions = {}): PortEntry[] {
       pid,
       command: pid ? readCmdline(procRoot, pid) : undefined,
       cwd: pid ? readCwd(procRoot, pid) : undefined,
+      parentPid: parent.parentPid,
+      parentCommand: parent.parentCommand,
     });
   }
 

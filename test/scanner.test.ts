@@ -38,3 +38,12 @@ describe('scanPorts', () => {
     expect(scanPorts({ procRoot: '/nonexistent-proc-root' })).toEqual([]);
   });
 });
+
+describe('parent process', () => {
+  it('shows parent pid and command', () => {
+    const entries = scanPorts({ procRoot: PROC });
+    const p3000 = entries.find((e) => e.port === 3000 && e.protocol === 'tcp');
+    expect(p3000?.parentPid).toBe(100);
+    expect(p3000?.parentCommand).toBe('parent-shell');
+  });
+});

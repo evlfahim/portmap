@@ -86,7 +86,7 @@ const DASHBOARD_HTML = `<!doctype html>
 <main>
   <h2>Listening ports</h2>
   <table>
-    <thead><tr><th>Port</th><th>Service</th><th>Health</th><th>PID</th><th>Command</th><th>CWD</th></tr></thead>
+    <thead><tr><th>Port</th><th>Service</th><th>Health</th><th>PID</th><th>Command</th><th>CWD</th><th>Parent</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <h2>Bound services</h2>
@@ -112,8 +112,9 @@ async function refresh() {
         + '<td>' + badge + lat + '</td>'
         + '<td>' + esc(p.pid ?? '?') + '</td>'
         + '<td class="cmd" title="' + esc(p.command) + '">' + esc(p.command ?? '?') + '</td>'
-        + '<td class="cwd" title="' + esc(p.cwd) + '">' + esc(p.cwd ?? '?') + '</td></tr>';
-    }).join('') : '<tr><td colspan="6" class="empty">No listening ports found.</td></tr>';
+        + '<td class="cwd" title="' + esc(p.cwd) + '">' + esc(p.cwd ?? '?') + '</td>'
+        + '<td class="cwd" title="' + esc(p.parentCommand) + '">' + (p.parentPid ? '<span class="muted">' + esc(p.parentPid) + '</span> ' + esc(p.parentCommand ?? '?') : '<span class="muted">—</span>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="empty">No listening ports found.</td></tr>';
     const svc = document.getElementById('svc-rows');
     svc.innerHTML = data.services.length ? data.services.map(s =>
       '<tr><td class="name">' + esc(s.name) + '</td><td>:' + s.port + '</td><td>' + esc(s.pid ?? '?') + '</td>'
