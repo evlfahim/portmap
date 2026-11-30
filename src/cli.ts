@@ -5,6 +5,7 @@ import { checkHealth, checkHealthAll } from './core/health.js';
 import { loadStore, saveStore, bindService, unbindService, getService, followBindings, listServices } from './core/store.js';
 import type { PortEntry } from './core/scanner.js';
 import { createDashboardServer } from './ui/server.js';
+import { openService } from './core/open.js';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -20,6 +21,7 @@ Usage:
   portmap bind <name> <port>   Bind a name to a port
   portmap unbind <name>        Remove a binding
   portmap serve [--port N]    Start the local dashboard + JSON API
+  portmap open <name>          Open a bound service in the browser
   portmap help                 Show this help`);
   process.exit(cmd ? 1 : 0);
 }
@@ -133,6 +135,21 @@ async function cmdServe(rest: string[]) {
   process.once('SIGTERM', shutdown);
 }
 
+async function cmdOpen(rest: string[]) {
+  const name = rest[0];
+  if (!name) { console.error('Usage: portmap open <name>'); process.exit(1); }
+  const store = loadStore();
+  const entries = scanPorts();
+  const changed = followBindings(store, entries);
+  if (changed.length) saveStore(store);
+  const binding = getService(store, name);
+  if (!binding) { console.error(`No service named '${name}'.`); process.exit(1); }
+  const live = entries.find((e) => e.pid === binding.pid || e.port === binding.port);
+  const port = live?.port ?? binding.port;
+  const url = openService(port);
+  console.log(`Opening ${url} (${binding.name}${live ? '' : ', not listening'})`);
+}
+
 async function cmdBind(rest: string[]) {
   const [name, portStr] = rest;
   const port = parseInt(portStr ?? '', 10);
@@ -165,6 +182,7 @@ try {
     case 'health': await cmdHealth(args.slice(1)); break;
     case 'run': await cmdRun(args.slice(1)); break;
     case 'serve': await cmdServe(args.slice(1)); break;
+    case 'open': await cmdOpen(args.slice(1)); break;
     case 'bind': await cmdBind(args.slice(1)); break;
     case 'unbind': await cmdUnbind(args.slice(1)); break;
     case undefined: usage(); break;

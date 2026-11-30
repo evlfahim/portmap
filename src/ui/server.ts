@@ -1,7 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { scanPorts } from '../core/scanner.js';
 import { checkHealthAll } from '../core/health.js';
-import { loadStore, saveStore, followBindings, listServices } from '../core/store.js';
+import { loadStore, saveStore, followBindings, listServices, getService } from '../core/store.js';
+import { openService } from '../core/open.js';
 import type { PortEntry } from '../core/scanner.js';
 import type { HealthResult } from '../core/health.js';
 import type { ServiceBinding } from '../core/store.js';
@@ -90,7 +91,7 @@ const DASHBOARD_HTML = `<!doctype html>
   </table>
   <h2>Bound services</h2>
   <table>
-    <thead><tr><th>Name</th><th>Port</th><th>PID</th><th>Status</th></tr></thead>
+    <thead><tr><th>Name</th><th>Port</th><th>PID</th><th>Status</th><th></th></tr></thead>
     <tbody id="svc-rows"></tbody>
   </table>
 </main>
@@ -116,8 +117,9 @@ async function refresh() {
     const svc = document.getElementById('svc-rows');
     svc.innerHTML = data.services.length ? data.services.map(s =>
       '<tr><td class="name">' + esc(s.name) + '</td><td>:' + s.port + '</td><td>' + esc(s.pid ?? '?') + '</td>'
-      + '<td>' + (s.live ? '<span class="badge up">LIVE</span>' : '<span class="badge down">NOT LISTENING</span>') + '</td></tr>'
-    ).join('') : '<tr><td colspan="4" class="empty">No bound services.</td></tr>';
+      + '<td>' + (s.live ? '<span class="badge up">LIVE</span>' : '<span class="badge down">NOT LISTENING</span>') + '</td>'
+      + '<td><a class="port" href="http://127.0.0.1:' + s.port + '/" target="_blank" rel="noopener">open</a></td></tr>'
+    ).join('') : '<tr><td colspan="5" class="empty">No bound services.</td></tr>';
   } catch (err) {
     document.getElementById('meta').textContent = 'error: ' + err.message;
   }
@@ -147,6 +149,23 @@ export function createDashboardServer(opts: ServerOptions = {}) {
         const entries = scanPorts();
         const results = await checkHealthAll(entries.map((e) => e.port));
         sendJson(res, 200, { generatedAt: new Date().toISOString(), results });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/api/open') {
+        const name = url.searchParams.get('name');
+        const portParam = url.searchParams.get('port');
+        const store = loadStore();
+        let port: number | undefined;
+        if (name) {
+          const binding = getService(store, name);
+          if (!binding) { sendJson(res, 404, { error: `no service named '${name}'` }); return; }
+          port = binding.port;
+        } else if (portParam) {
+          port = parseInt(portParam, 10);
+        }
+        if (!port || isNaN(port)) { sendJson(res, 400, { error: 'provide ?name= or ?port=' }); return; }
+        const url2 = openService(port);
+        sendJson(res, 200, { url: url2, port });
         return;
       }
       if (req.method === 'GET' && url.pathname === '/api/services') {
