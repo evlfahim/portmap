@@ -1,0 +1,1 @@
+- 2026-11-30 20:53 Step 1 done: Project scaffolded: package.json (ESM, bin portmap, build/test/typecheck scripts), tsconfig (NodeNext, strict, src->dist), vitest + typescript + @types/node installed. src/core (library) and src/ui split created with placeholder exports; vitest test passes (1/1); tsc build emits dist/core and dist/ui. README stub added; committed.
