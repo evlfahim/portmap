@@ -39,4 +39,4 @@ VS Code extension: reuse the core library (scan/health/open) in the extension ho
 - [x] 11. Fix the unsettled top-level await in `portmap run`: check child exit state before attaching the exit listener (or resolve immediately if already exited)
 - [x] 12. Make `portmap list` and non-JSON `portmap get` print parentPid/parentCommand to match the README and JSON output
 - [x] 13. Decide and document behavior for `portmap open` on a non-listening service (e.g. warn and exit non-zero or skip opening)
-- [ ] 14. Add a regression test for the `portmap run` fast-exit case and for list/get parent output
+- [x] 14. Add a regression test for the `portmap run` fast-exit case and for list/get parent output
