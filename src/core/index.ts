@@ -10,6 +10,8 @@ export interface PortEntry {
 }
 
 export { scanPorts } from './scanner.js';
+export { checkHealth, checkHealthAll, probeTcp, probeHttp } from './health.js';
+export type { HealthResult, HealthStatus, HealthOptions } from './health.js';
 export type { ScannerOptions } from './scanner.js';
 
 export function placeholder(): string {
