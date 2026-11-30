@@ -26,7 +26,7 @@ TypeScript/Node (core logic as a dependency-free library) + plain web dashboard 
 VS Code extension: reuse the core library (scan/health/open) in the extension host; expose a TreeView of ports with health badges, a status bar item, and a command palette entry for one-click open — no UI code in the core
 
 ## Steps
-- [ ] 1. Set up project: npm init, TypeScript, vitest, and a `src/core` vs `src/ui` split; run `npm test` to confirm green
+- [x] 1. Set up project: npm init, TypeScript, vitest, and a `src/core` vs `src/ui` split; run `npm test` to confirm green
 - [ ] 2. Implement port scanner: list listening ports with pid/command/cwd via lsof/netstat/proc; unit-test with fixtures
 - [ ] 3. Implement health checks: TCP connect probe plus optional HTTP health endpoint; unit-test up/down/degraded states
 - [ ] 4. Implement name binding store (~/.portmap.json or PORTMAP_FILE): name->port, auto-follow on port change; unit-test
