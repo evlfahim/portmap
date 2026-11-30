@@ -29,7 +29,7 @@ VS Code extension: reuse the core library (scan/health/open) in the extension ho
 - [x] 1. Set up project: npm init, TypeScript, vitest, and a `src/core` vs `src/ui` split; run `npm test` to confirm green
 - [x] 2. Implement port scanner: list listening ports with pid/command/cwd via lsof/netstat/proc; unit-test with fixtures
 - [x] 3. Implement health checks: TCP connect probe plus optional HTTP health endpoint; unit-test up/down/degraded states
-- [ ] 4. Implement name binding store (~/.portmap.json or PORTMAP_FILE): name->port, auto-follow on port change; unit-test
+- [x] 4. Implement name binding store (~/.portmap.json or PORTMAP_FILE): name->port, auto-follow on port change; unit-test
 - [ ] 5. Build CLI: `portmap list`, `portmap get <name>`, `portmap health`, `portmap run <name> -- <cmd>`; verify with `portmap list`
 - [ ] 6. Build JSON API + local dashboard server (localhost, auto-refresh): `portmap serve`; verify with curl and browser
 - [ ] 7. Add one-click open: open service URL in browser from dashboard and CLI (`portmap open <name>`); verify with `portmap open api`
