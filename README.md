@@ -2,7 +2,11 @@
 
 Local dev-port map: who holds each port, why, and whether it's healthy — with one-click open and a VS Code plugin path.
 
+PortMap scans listening ports (via `/proc`), maps each to its pid, command, working directory and parent process, probes TCP/HTTP health, and lets you bind stable service names to ports that auto-follow port changes. It ships as a dependency-free core library, a CLI, and a localhost dashboard with a JSON API for agents.
+
 ## Install / build
+
+Requires Node.js >= 18 (Linux; scanner reads `/proc`).
 
 ```
 npm install
@@ -10,36 +14,81 @@ npm run build
 npm test
 ```
 
-The CLI is `dist/cli.js` (bin `portmap`).
+The CLI is `dist/cli.js` (bin `portmap`). To use it globally:
+
+```
+npm link        # puts `portmap` on your PATH
+```
 
 ## CLI
 
 ```
-portmap list                 List listening ports (pid, command, cwd)
-portmap get <name>           Show a bound service
-portmap health [--json]      Health check bound services (or all ports)
+portmap list                 List listening ports (pid, command, cwd, parent)
+portmap get <name> [--json]  Show a bound service (JSON for agents)
+portmap health [--json]      Health check bound services (or all ports); --json emits agent-friendly JSON
 portmap run <name> -- <cmd>  Run a command and bind it as a service
 portmap bind <name> <port>   Bind a name to a port
 portmap unbind <name>        Remove a binding
+portmap open <name>          Open a bound service in the browser
 portmap serve [--port N]     Start the local dashboard + JSON API (default :4173)
+portmap help                 Show usage
 ```
+
+Examples:
+
+```
+portmap list
+portmap run api -- npm run dev
+portmap get api --json
+portmap health --json
+portmap open api
+```
+
+`portmap run` spawns the command, waits up to 15s for it to open a listening port, binds it as `<name>`, then waits for the child to exit. Bindings auto-follow port changes: if a tracked process restarts on a new port, the next `list`/`get`/`health`/`serve` run updates the binding.
 
 ## Dashboard + JSON API
 
 `portmap serve` starts a localhost dashboard at `http://127.0.0.1:4173/` with auto-refresh (3s).
 
 Endpoints:
-- `GET /` — HTML dashboard
-- `GET /api/ports` — ports with pid/command/cwd + health + bound service name
+
+- `GET /` — HTML dashboard (listening ports table with health badges, parent process, and bound-services table with one-click open)
+- `GET /api/ports` — ports with pid/command/cwd/parent + health + bound service name
 - `GET /api/health` — health results for all listening ports
 - `GET /api/services` — bound services with live status
+- `POST /api/open?name=<name>` or `POST /api/open?port=<port>` — open the service URL in the browser
+
+## Health checks
+
+Each port is probed with a TCP connect (2s timeout). If an HTTP health path is configured (`HealthOptions.httpPath`, e.g. `/health`), the port is also probed over HTTP; a 2xx/3xx response means `up`, otherwise `degraded`. TCP failure means `down`.
+
+## Storage
+
+Service bindings live in `~/.portmap.json` (override with the `PORTMAP_FILE` env var). The file is created on first save and is safe to delete.
 
 ## Layout
 
-- `src/core` — dependency-free library: scanner, health, store (VS Code plugin reuses this)
+- `src/core` — dependency-free library: scanner, health, store, open (reused by the VS Code plugin)
 - `src/ui` — dashboard server + HTML
 - `src/cli.ts` — CLI entry
 
 ## VS Code plugin path
 
-Reuse `src/core` (scan/health/store) in the extension host: a TreeView of ports with health badges, a status bar item showing healthy port count, and a command palette entry for one-click open. No UI code lives in core.
+The core is a plain dependency-free TypeScript library (`src/core`, exported from `dist/core/index.js`) with no UI code, so it can be reused directly in the extension host.
+
+To turn PortMap into a VS Code extension:
+
+1. Create an extension package (`package.json` with `contributes`, `engines.vscode`, `main`) that depends on the core library (or bundles `dist/core`).
+2. In `activate()`, import `scanPorts`, `checkHealth`/`checkHealthAll`, `loadStore`/`followBindings`/`bindService` from the core.
+3. Add a TreeView (`vscode.TreeDataProvider`) listing listening ports with health badges (up/down/degraded), pid, command and cwd; refresh on a timer or on file/process events.
+4. Add a status bar item showing the healthy port count (e.g. `PortMap: 3/5 up`), clickable to reveal the tree.
+5. Add a command palette entry (`PortMap: Open Service`) that resolves a bound service and calls `openService(port)` (or `vscode.env.openExternal(url)`).
+6. Keep all logic in core; the extension only wires core calls to VS Code APIs.
+
+## Development
+
+```
+npm test          # vitest unit tests (fixtures under test/fixtures)
+npm run typecheck # tsc --noEmit
+npm run build     # emit dist/
+```
